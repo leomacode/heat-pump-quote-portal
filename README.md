@@ -5,6 +5,11 @@ All prices are fictional. Not affiliated with any company.
 
 Live demo: https://heatpump-quote-portal.onrender.com/ (free plan: the first visit after a quiet period can take about a minute)
 
+<p>
+  <img src="docs/advice-form.png" width="49%" alt="Step 1 of the advice form: choose a house type">
+  <img src="docs/quote-page.png" width="49%" alt="Quote page with the estimated price and the answers">
+</p>
+
 ## Architecture
 
 Browser → Next.js (SSG/SSR + API route) → Django REST API → PostgreSQL
