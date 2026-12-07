@@ -65,6 +65,16 @@ cd frontend && npx playwright install   # once
 npm run test:e2e                        # full flow in Chromium, Firefox, WebKit; needs both dev servers
 ```
 
+## Deploy
+
+`render.yaml` is a Render Blueprint: Postgres, the Django API and the Next.js site, all on the free plan. In the Render dashboard, choose New → Blueprint and select this repo.
+
+Free-plan limits to know:
+
+- Slow first request: services sleep after about 15 minutes idle. Waking one takes about a minute, but Next gives up on Django after 10 seconds. So the first quote after a quiet period can show "Er ging iets mis"; trying again then works.
+- Database expiry: the free database expires 30 days after creation, and Render deletes it 14 days after that unless you upgrade.
+- Public API: Django gets its own public URL, because free services can't talk to each other privately. Input limits and the rate limit still apply to direct requests.
+
 ## Key decisions and trade-offs
 
 - **SSG for the landing page, SSR for the quote page.** The landing page is the same for every visitor, so it is served as static HTML. Each quote is different and lives in Django, so it is loaded on the server: `BACKEND_URL` never reaches the browser and an unknown id becomes a real 404. Cost: every quote view is a request to Django.
@@ -84,4 +94,4 @@ npm run test:e2e                        # full flow in Chromium, Firefox, WebKit
 
 - CI with GitHub Actions: Django tests, lint, type check and Playwright on every push.
 - Auth, so customers only see their own quotes.
-- Deployment: compose on a server behind an HTTPS reverse proxy.
+- Keep Django private (paid plan or own server), so only Next.js can reach it.
