@@ -1,0 +1,4 @@
+# Separate repos
+/frontend/
+/backend/
+.DS_Store

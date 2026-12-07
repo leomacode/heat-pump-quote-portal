@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16
+    env_file: backend/.env # Postgres reads POSTGRES_DB/USER/PASSWORD from here
+    ports:
+      - "127.0.0.1:5432:5432" # host:container; localhost only, never reachable from outside
+    volumes:
+      - pgdata:/var/lib/postgresql/data # data survives container restarts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    env_file: backend/.env
+    environment:
+      POSTGRES_HOST: db # service name on the compose network, not localhost
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: backend,localhost
+    ports:
+      - "127.0.0.1:8000:8000" # localhost only: for `npm run dev` and the Django admin (SSH tunnel on a server)
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    env_file: frontend/.env.local
+    environment:
+      BACKEND_URL: http://backend:8000 # server-side only; the app never calls Django from the browser
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
