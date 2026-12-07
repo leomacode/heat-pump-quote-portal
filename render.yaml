@@ -1,0 +1,45 @@
+# Render Blueprint: Postgres + Django API + Next.js, all on the free plan.
+# Free limits: services sleep after ~15 min idle (first request ~1 min),
+# the free database expires 30 days after creation.
+databases:
+  - name: heatpump-db
+    plan: free
+    region: frankfurt
+    databaseName: heatpump
+    user: heatpump
+
+services:
+  - type: web
+    name: heatpump-quote-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    repo: https://github.com/leomacode/heat-pump-quote-portal-backend
+    healthCheckPath: /admin/login/
+    envVars:
+      - key: POSTGRES_HOST
+        fromDatabase: { name: heatpump-db, property: host }
+      - key: POSTGRES_PORT
+        fromDatabase: { name: heatpump-db, property: port }
+      - key: POSTGRES_DB
+        fromDatabase: { name: heatpump-db, property: database }
+      - key: POSTGRES_USER
+        fromDatabase: { name: heatpump-db, property: user }
+      - key: POSTGRES_PASSWORD
+        fromDatabase: { name: heatpump-db, property: password }
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+
+  - type: web
+    name: heatpump-quote-portal
+    runtime: docker
+    plan: free
+    region: frankfurt
+    repo: https://github.com/leomacode/heat-pump-quote-portal-frontend
+    envVars:
+      # Free services can't receive private-network traffic, so Next calls Django's public URL.
+      # If Render gives the API a different hostname, update this value.
+      - key: BACKEND_URL
+        value: https://heatpump-quote-api.onrender.com
