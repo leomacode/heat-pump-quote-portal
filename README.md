@@ -3,6 +3,8 @@
 A heat-pump quote flow built to learn Next.js (Pages Router) and Django REST Framework.
 All prices are fictional. Not affiliated with any company.
 
+Live demo: https://heatpump-quote-portal.onrender.com/ (free plan: the first visit after a quiet period can take about a minute)
+
 ## Architecture
 
 Browser → Next.js (SSG/SSR + API route) → Django REST API → PostgreSQL
