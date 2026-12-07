@@ -23,7 +23,7 @@ Browser → Next.js (SSG/SSR + API route) → Django REST API → PostgreSQL
 | `GET /api/quotes/<uuid>/` | Django | Returns one quote, or 404 |
 | `/admin/` | Django | Staff see all quotes |
 
-`frontend/` and `backend/` are separate git repos. This root repo only tracks `docker-compose.yml` and this README.
+`frontend/` and `backend/` are separate git repos ([frontend](https://github.com/leomacode/heat-pump-quote-portal-frontend), [backend](https://github.com/leomacode/heat-pump-quote-portal-backend)). This root repo holds `docker-compose.yml`, `render.yaml`, the screenshots in `docs/` and this README.
 
 ## Tech stack
 
@@ -31,9 +31,14 @@ Next.js 14.2.35, React 18.3.1, TypeScript 5.9.3, Node 20 · Django 5.2.20, Djang
 
 ## How to run
 
-Needs Docker, Python 3.12 and Node 20. From the repo root:
+Needs Docker, Python 3.12 and Node 20.
 
 ```bash
+git clone https://github.com/leomacode/heat-pump-quote-portal.git
+cd heat-pump-quote-portal
+git clone https://github.com/leomacode/heat-pump-quote-portal-frontend.git frontend
+git clone https://github.com/leomacode/heat-pump-quote-portal-backend.git backend
+
 cp backend/.env.example backend/.env          # also read by the Postgres container
 cp frontend/.env.example frontend/.env.local
 docker compose up -d db
@@ -67,7 +72,7 @@ Environment variables (example values in `backend/.env.example` and `frontend/.e
 
 ```bash
 cd backend && python manage.py test     # unit and API tests; needs the db container
-cd frontend && npx playwright install   # once
+cd ../frontend && npx playwright install   # once
 npm run test:e2e                        # full flow in Chromium, Firefox, WebKit; needs both dev servers
 ```
 
@@ -80,6 +85,7 @@ Free-plan limits to know:
 - Slow first request: services sleep after about 15 minutes idle. Waking one takes about a minute, but Next gives up on Django after 10 seconds. So the first quote after a quiet period can show "Er ging iets mis"; trying again then works.
 - Database expiry: the free database expires 30 days after creation, and Render deletes it 14 days after that unless you upgrade.
 - Public API: Django gets its own public URL, because free services can't talk to each other privately. Input limits and the rate limit still apply to direct requests.
+- Shared rate limit: on Render, Next.js sits behind Render's proxy, so the rate limit is shared by all visitors. The fix is to forward the client IP that Render adds to `X-Forwarded-For`.
 
 ## Key decisions and trade-offs
 
